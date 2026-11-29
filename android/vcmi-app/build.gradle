@@ -80,7 +80,7 @@ android {
 			signingConfig = signingConfigs[project.findProperty('signingConfig') ?: 'releaseSigning']
 			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 			manifestPlaceholders = [
-				applicationLabel: project.findProperty('applicationLabel') ?: 'VCMI',
+				applicationLabel: project.findProperty('applicationLabel') ?: '英雄无敌3',
 				applicationVariant: project.findProperty('applicationVariant') ?: '',
 			]
 			ndk {
