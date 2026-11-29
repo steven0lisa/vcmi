@@ -43,46 +43,60 @@ shortcuts at `VCMI_client.exe`.
 ## Build a ready-to-play Android APK
 
 The Android build follows a different path: CMake cross-compiles the native
-code, then `androiddeployqt` generates a Gradle project and builds the APK.
-Only `arm64-v8a` is covered here (the common case for modern devices).
+code, then a Gradle project is packaged into the APK. Only `arm64-v8a` is
+covered here (the common case for modern devices).
+
+**Important:** `androiddeployqt` (the final packaging tool shipped in the
+prebuilt Android Qt package) is a Linux ELF binary with no macOS build, so the
+native build must run in a Linux container. Gradle itself can then run on the
+macOS host against the generated project, which is much faster and more stable
+than running long Gradle tasks inside the container.
 
 ```sh
-# 1. Prepare a slim asset set (drops the 489 MB VIDEO.VID cutscenes):
+# 1. Prepare a slim asset set (drops the 489 MB VIDEO.VID cutscenes) into
+#    android/vcmi-app/src/main/assets/vcmi-data/:
 packaging/ready-to-play/prepare_android_assets.sh "$HOME/Library/Application Support/vcmi"
 
-# 2. Conan deps (use the prebuilt archive from vcmi-dependencies):
-conan cache restore dependencies-android-arm64-v8a.txz
-export ANDROID_HOME="$HOME/Library/Android/sdk" ANDROID_SDK_ROOT="$ANDROID_HOME"
+# 2. Build the Linux builder image (Dockerfile copies the pre-downloaded
+#    dependencies-android-arm64-v8a.txz from the repo root; rename it to
+#    .deps-android-arm64.txz first):
+docker build --platform linux/amd64 -f docker/BuildAndroid-aarch64.dockerfile \
+  -t vcmi-android-amd64 .
+
+# 3. Native build inside the container (mount the repo at /vcmi):
+docker run --rm --platform linux/amd64 -v "$PWD:/vcmi" \
+  -e ANDROID_HOME=/usr/lib/android-sdk \
+  vcmi-android-amd64 bash -c '
+    cd /vcmi && export GRADLE_USER_HOME=/vcmi/.gradle-cache
+    cmake -DENABLE_BUNDLED_H3DATA=ON -DANDROIDDEPLOYQT_OPTIONS=--aab \
+      -DCMAKE_TOOLCHAIN_FILE=/vcmi/conan-generated-android/conan_toolchain.cmake \
+      -B out/build/android-docker -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    cmake --build out/build/android-docker'
+
+# 4. Package the APK on the macOS host (avoids container timeouts/EOF):
+#    - fix jniLibs symlinks that point at container-only /root/.conan2 paths
+#    - point local.properties at the host SDK, gradle.properties at the host
+#      CI/android signing dir (dailySigning keystore)
+#    - run the generated Gradle project:
 export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
-conan install . --output-folder=conan-generated-android --build=never \
-  --profile=dependencies/conan_profiles/android-64 \
-  --conf="tools.cmake.cmaketoolchain:generator=Ninja" \
-  --conf="tools.android:ndk_path=$ANDROID_HOME/ndk/27.1.12297006" \
-  --profile=dependencies/conan_profiles/base/android-system
-
-# 3. CMake configure + build:
-cmake -DENABLE_BUNDLED_H3DATA=ON -DH3DATA_DIR="$PWD/h3data-android" \
-  -DANDROIDDEPLOYQT_OPTIONS=--aab \
-  -DCMAKE_TOOLCHAIN_FILE="$PWD/conan-generated-android/conan_toolchain.cmake" \
-  -B out/build/android-arm64-ready -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build out/build/android-arm64-ready
-
-# APK: out/build/android-arm64-ready/android-build/vcmi-app/build/outputs/apk/release/vcmi-release.apk
+export ORG_GRADLE_PROJECT_SDL_JAVA_SRC_DIR="$HOME/.conan2/p/<sdl3>/p/share/java/SDL3"
+export ORG_GRADLE_PROJECT_qt5AndroidDir="$HOME/.conan2/p/<android-qt>/p/src/android/java"
+cd out/build/android-docker/android-build/vcmi-app
+<gradle-8.13>/bin/gradle assembleRelease
+# APK: build/outputs/apk/release/vcmi-release.apk
 ```
 
-**macOS-host pitfall:** the prebuilt Android Qt package was produced on Linux,
-so its host tools (`moc`, `rcc`, `uic` in `~/.conan2/p/<android-qt>/p/bin/`) are
-Linux ELF binaries that cannot run on macOS. Before configuring, replace them
-with the host builds from the macOS Qt package (same Conan version) and keep a
-`DYLD_LIBRARY_PATH` pointing at that package's `lib/` so `uic` can find
-`libQt5Core`. Upstream CI builds Android on Linux runners and never hits this.
+**Pitfalls:** Gradle bundle download of ~460 MB assets can produce 7-8 GB of
+intermediates — keep ≥10 GB free disk and delete `vcmi-app/build/intermediates`
+before rebuilding. Upstream CI builds Android entirely on Linux runners and
+never hits the macOS host-tool / docker issues above.
 
-At runtime, `prepareAndroid()` extracts `h3data/{Data,Maps,Mp3,Mods,config}`
-from Qt resources into the internal data root (the highest-priority VCMI data
-path, `Context.getFilesDir()/vcmi-data`), guarded by a `.ready-to-play-data`
-marker. The launcher then auto-starts the client and the client opens the
-single-player new-game map list directly (`READY_TO_PLAY_BUNDLED` compile
-define). The external user data dir still wins on conflicts, so an old
-`Android/data/is.xyz.vcmi/files/vcmi-data` copy can shadow the bundled files —
-clear it when upgrading from a non-bundled build.
+At runtime, `BundledAssets.java` copies `assets/vcmi-data/{Data,Maps,Mp3,Mods,
+config}` to the external VCMI data root (`Android/data/is.xyz.vcmi/files/
+vcmi-data`) on first launch, guarded by a `.ready-to-play-data` marker. The
+launcher then auto-starts the client and the client opens the single-player
+new-game map list directly (`READY_TO_PLAY_BUNDLED` compile define). The external
+user data dir wins on conflicts, so clear an old
+`Android/data/is.xyz.vcmi/files/vcmi-data` when upgrading from a non-bundled
+build.
 
