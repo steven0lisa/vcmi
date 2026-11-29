@@ -47,7 +47,7 @@
 		android:theme="@style/AppTheme"
 	>
 		<!-- Baidu Mobile Analytics (MTJ) -->
-		<meta-data android:name="BaiduMobAd_STAT_ID" android:value="9e4c4fb507" />
+		<meta-data android:name="BaiduMobAd_STAT_ID" android:value="${baiduStatId}" />
 		<meta-data android:name="BaiduMobAd_CHANNEL" android:value="Baidu Market" />
 		<meta-data android:name="BaiduMobAd_EXCEPTION_LOG" android:value="true" />
 		<meta-data android:name="BaiduMobAd_ONLY_WIFI" android:value="false" />

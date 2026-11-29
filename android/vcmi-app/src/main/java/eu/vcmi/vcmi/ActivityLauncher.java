@@ -61,7 +61,7 @@ public class ActivityLauncher extends org.qtproject.qt5.android.bindings.QtActiv
         // before start(); wrapped in try/catch so analytics never blocks the game.
         try {
             StatService.setAuthorizedState(this, true);
-            StatService.init(this, "9e4c4fb507", "Baidu Market");
+            StatService.init(this, BuildConfig.BAIDU_STAT_ID, "Baidu Market");
             StatService.start(this);
         } catch (Throwable ignored) {}
 

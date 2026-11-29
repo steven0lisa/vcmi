@@ -1,6 +1,10 @@
 apply plugin: 'com.android.application'
 apply plugin: 'com.github.zellius.shortcut-helper'
 
+// Baidu Mobile Analytics app key is supplied at build time via -PbaiduStatId=...
+// Never commit a real key: the default here is a placeholder only.
+def baiduStatId = project.findProperty('baiduStatId') ?: 'YOUR_BAIDU_STAT_ID'
+
 android {
 	/*******************************************************
 	 * The following variables:
@@ -68,7 +72,9 @@ android {
 			manifestPlaceholders = [
 				applicationLabel: 'VCMI debug',
 				applicationVariant: 'debug',
+				baiduStatId: baiduStatId,
 			]
+			buildConfigField 'String', 'BAIDU_STAT_ID', "\"${baiduStatId}\""
 			ndk {
 				debugSymbolLevel 'full'
 			}
@@ -82,7 +88,9 @@ android {
 			manifestPlaceholders = [
 				applicationLabel: project.findProperty('applicationLabel') ?: '英雄无敌3',
 				applicationVariant: project.findProperty('applicationVariant') ?: '',
+				baiduStatId: baiduStatId,
 			]
+			buildConfigField 'String', 'BAIDU_STAT_ID', "\"${baiduStatId}\""
 			ndk {
 				debugSymbolLevel 'full'
 			}

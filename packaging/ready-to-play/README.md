@@ -91,6 +91,19 @@ intermediates — keep ≥10 GB free disk and delete `vcmi-app/build/intermediat
 before rebuilding. Upstream CI builds Android entirely on Linux runners and
 never hits the macOS host-tool / docker issues above.
 
+## Baidu Mobile Analytics (MTJ)
+
+The SDK jar (`android/vcmi-app/libs/Baidu_Mtj_android_4.0.11.1.jar`) is committed,
+but the **AppKey is not**: both `AndroidManifest.xml` (`${baiduStatId}` placeholder)
+and Java (`BuildConfig.BAIDU_STAT_ID`) read it from a Gradle project property.
+Pass it at build time, never commit it:
+
+```sh
+ORG_GRADLE_PROJECT_baiduStatId=<your-app-key> ./gradlew assembleRelease
+```
+
+Without the property the build uses the harmless placeholder `YOUR_BAIDU_STAT_ID`.
+
 At runtime, `BundledAssets.java` copies `assets/vcmi-data/{Data,Maps,Mp3,Mods,
 config}` to the external VCMI data root (`Android/data/is.xyz.vcmi/files/
 vcmi-data`) on first launch, guarded by a `.ready-to-play-data` marker. The
