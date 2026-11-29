@@ -40,3 +40,8 @@
 4. **签名**：releaseSigning 缺 storePassword（CI secrets），用 `-DANDROID_GRADLE_PROPERTIES` 或环境变量 `ORG_GRADLE_PROJECT_signingConfig=dailySigning` 切到仓库自带的 daily keystore。
 5. **磁盘**：Gradle 打包 460MB assets 时中间产物可达 7-8GB；磁盘 <2GB 时 Docker/容器会崩、APK 被截断（zip 无 EOCD，Python zipfile 报 BadZipFile）。务必预留 10GB+ 空间，打包前删 `vcmi-app/build/intermediates`。
 6. **产物验证**：APK 必须是有效 zip（Python `zipfile.ZipFile` 能打开、有 EOCD），仅看 `file` 输出会误判（截断文件头仍是 PK）。
+
+## 共存安装（2026-11-29 追加）
+- 目标设备 192.168.31.30:45415（小米 24031PN0DC / Android 16）已装官方 VCMI 1.7.3（签名不同无法覆盖，且含用户存档）。
+- 解决：Gradle 打包时传 `ORG_GRADLE_PROJECT_applicationIdSuffix=.rtp`，新包名 `is.xyz.vcmi.rtp`，与官方版共存，存档互不影响。
+- 新产物：`out/android-dist/VCMI-ReadyToPlay-Android-arm64-rtp.apk`（669MB）；已 adb install 到设备，真机截图确认首启直进单人地图列表（Arrogance 等地图齐全、无弹窗）。
