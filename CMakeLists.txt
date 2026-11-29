@@ -802,7 +802,7 @@ if(ANDROID)
 	string(REPLACE ";" "\n" ANDROID_GRADLE_PROPERTIES_MULTILINE "${ANDROID_GRADLE_PROPERTIES}")
 	file(WRITE "${androidPackageSourceDir}/vcmi-app/gradle.properties" "signingRoot=${CMAKE_SOURCE_DIR}/CI/android\n${ANDROID_GRADLE_PROPERTIES_MULTILINE}")
 
-	if(ENABLE_BUNDLED_H3DATA AND EXISTS "${H3DATA_DIR}/Data")
+	if(ENABLE_BUNDLED_H3DATA AND EXISTS "${CMAKE_SOURCE_DIR}/android/vcmi-app/src/main/assets/vcmi-data/Data")
 		target_compile_definitions(vcmiclient PRIVATE READY_TO_PLAY_BUNDLED=1)
 	endif()
 

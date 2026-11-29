@@ -48,6 +48,9 @@ android {
 			java.srcDirs = [qt5AndroidDir + '/src', 'src', SDL_JAVA_SRC_DIR]
 			aidl.srcDirs = [qt5AndroidDir + '/src', 'src', 'aidl']
 			res.srcDirs = [qt5AndroidDir + '/res', 'src/main/res', '../res']
+
+			// Ready-to-play build: bundled H3 assets copied by BundledAssets.java
+			assets.srcDirs = ['src/main/assets']
 		}
 	}
 

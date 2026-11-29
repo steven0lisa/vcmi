@@ -15,7 +15,9 @@ SRC="${1:?Usage: $0 <dir containing Data/ Maps/ Mp3/ [Mods/]>}"
 [ -d "$SRC/Data" ] || { echo "ERROR: $SRC/Data not found"; exit 1; }
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-DEST="$REPO_ROOT/h3data-android"
+# Bundled into the APK as Android assets; BundledAssets.java copies them to
+# the writable VCMI data root on first launch.
+DEST="$REPO_ROOT/android/vcmi-app/src/main/assets/vcmi-data"
 rm -rf "$DEST"; mkdir -p "$DEST"
 
 echo "==> Copying Data (excluding VIDEO.VID cutscenes)"

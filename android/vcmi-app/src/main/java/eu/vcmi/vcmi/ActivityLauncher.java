@@ -55,6 +55,10 @@ public class ActivityLauncher extends org.qtproject.qt5.android.bindings.QtActiv
         justLaunched = savedInstanceState == null;
         SDL.setContext(this);
 
+        // Ready-to-play build: extract bundled H3 data before Qt initializes
+        // the filesystem, so the setup wizard never appears.
+        BundledAssets.extractIfNeeded(this);
+
         ActivityHelper.applyImmersiveFullscreen(this);
 
         requestNotificationPermission();

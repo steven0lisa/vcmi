@@ -219,12 +219,11 @@ if(ANDROID)
 	generate_binary_resource("scripts" "${CMAKE_SOURCE_DIR}/scripts")
 	list(APPEND launcher_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/scripts.qrc")
 
-	# Ready-to-play Android build: bundle H3 data, maps, music, community mods
-	# and pre-seeded config as Qt resources. They are extracted to the app's
-	# internal data root on first launch (see prepare_android.cpp).
-	if(ENABLE_BUNDLED_H3DATA AND EXISTS "${H3DATA_DIR}/Data")
-		generate_binary_resource("h3data" "${H3DATA_DIR}")
-		list(APPEND launcher_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/h3data.qrc")
+	# Ready-to-play Android build uses Gradle assets (see vcmi-app/build.gradle)
+	# rather than Qt resources: rcc turns ~460 MB of H3 data into a C++ array
+	# and crashes with a segmentation fault. A JNI-side flag is enough for the
+	# client/launcher to know the package is ready-to-play.
+	if(ENABLE_BUNDLED_H3DATA)
 		target_compile_definitions(vcmilauncher PRIVATE READY_TO_PLAY_BUNDLED=1)
 	endif()
 endif()
