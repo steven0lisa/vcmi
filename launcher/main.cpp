@@ -17,6 +17,9 @@
 #include <QApplication>
 #include <QNetworkProxy>
 #include <QNetworkProxyFactory>
+#ifdef READY_TO_PLAY_BUNDLED
+# include <QTimer>
+#endif
 
 // Conan workaround https://github.com/conan-io/conan-center-index/issues/13332
 #ifdef VCMI_IOS
@@ -90,6 +93,12 @@ int MAIN_EXPORT main(int argc, char * argv[])
 #endif
 
 	MainWindow mainWindow;
+#ifdef READY_TO_PLAY_BUNDLED
+	// Ready-to-play build: data is bundled, no need for the setup wizard.
+	// Jump straight into the game (the client's own main menu still shows,
+	// with the single-player map list one tap away).
+	QTimer::singleShot(0, [](){ startGame({}); });
+#endif
 	mainWindow.show();
 
 #ifdef VCMI_ANDROID

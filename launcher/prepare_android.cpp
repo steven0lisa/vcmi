@@ -67,5 +67,32 @@ void prepareAndroid()
 		destDir.removeRecursively();
 		copyRecursively(QString{":/%1"}.arg(vcmiFilesResource), destDir.absolutePath());
 	}
+
+#ifdef READY_TO_PLAY_BUNDLED
+	// Copy the bundled Heroes III data into the internal data root. It is the
+	// first (highest-priority) data path on Android, so the game can start
+	// without the setup wizard and without asking the user to pick files.
+	const QString markerFile = vcmiDir + "/.ready-to-play-data";
+	if(!QFile::exists(markerFile))
+	{
+		// Data, Maps and Mp3 are gameplay content; Mods and config are
+		// intentionally merged with the core files copied above.
+		for(const auto & folder : {QLatin1String{"Data"}, QLatin1String{"Maps"},
+		                           QLatin1String{"Mp3"}, QLatin1String{"Mods"},
+		                           QLatin1String{"config"}})
+		{
+			const QString src = QString{":/h3data/%1"}.arg(folder);
+			if(!QDir(src).exists())
+				continue;
+			QDir destDir = QString{"%1/%2"}.arg(vcmiDir, folder);
+			copyRecursively(src, destDir.absolutePath()); // merge: keep core files
+		}
+
+		QFile marker(markerFile);
+		marker.open(QIODevice::WriteOnly);
+		marker.write("bundled ready-to-play assets v1\n");
+		marker.close();
+	}
+#endif
 }
 }

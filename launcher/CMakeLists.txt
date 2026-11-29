@@ -211,13 +211,22 @@ if(ANDROID)
 		string(REPLACE "<file>." "<file>${resourceName}" rccOutput "${rccOutput}")
 		file(WRITE "${qrcFile}" "${rccOutput}")
 	endfunction()
- 
+
 	generate_binary_resource("config" "${CMAKE_SOURCE_DIR}/config")
 	list(APPEND launcher_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/config.qrc")
 	generate_binary_resource("Mods" "${CMAKE_SOURCE_DIR}/Mods")
 	list(APPEND launcher_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/Mods.qrc")
 	generate_binary_resource("scripts" "${CMAKE_SOURCE_DIR}/scripts")
 	list(APPEND launcher_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/scripts.qrc")
+
+	# Ready-to-play Android build: bundle H3 data, maps, music, community mods
+	# and pre-seeded config as Qt resources. They are extracted to the app's
+	# internal data root on first launch (see prepare_android.cpp).
+	if(ENABLE_BUNDLED_H3DATA AND EXISTS "${H3DATA_DIR}/Data")
+		generate_binary_resource("h3data" "${H3DATA_DIR}")
+		list(APPEND launcher_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/h3data.qrc")
+		target_compile_definitions(vcmilauncher PRIVATE READY_TO_PLAY_BUNDLED=1)
+	endif()
 endif()
 
 target_sources(vcmilauncher PRIVATE

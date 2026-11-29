@@ -408,6 +408,12 @@ int main(int argc, char * argv[])
 				GAME->mainmenu()->playIntroVideos();
 			else
 				GAME->mainmenu()->playMusic();
+
+#ifdef READY_TO_PLAY_BUNDLED
+			// Ready-to-play build: skip the static main menu and open the
+			// single-player new-game map list directly.
+			CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, false);
+#endif
 		}
 	
 #ifndef VCMI_UNIX
