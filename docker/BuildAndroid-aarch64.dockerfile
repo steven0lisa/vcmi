@@ -13,9 +13,9 @@ RUN conan profile detect
 
 ENV DEPS="dependencies-android-arm64-v8a.txz"
 COPY CI/install_conan_dependencies.sh CI/install_conan_dependencies.sh
-RUN DEPS_VERSION=$(grep '^RELEASE_TAG=' CI/install_conan_dependencies.sh | cut -d'"' -f2) && \
-    echo "Using DEPS_VERSION=$DEPS_VERSION" && \
-    wget --https-only --max-redirect=20 https://github.com/vcmi/vcmi-dependencies/releases/download/$DEPS_VERSION/$DEPS
+# Dependencies archive is supplied via the build context (downloaded on the
+# host, where the network is faster). See README in packaging/ready-to-play.
+COPY .deps-android-arm64.txz $DEPS
 
 RUN conan cache restore $DEPS
 RUN rm $DEPS

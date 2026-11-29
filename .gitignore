@@ -82,3 +82,5 @@ compile_commands.json
 /h3data/
 /h3data-android/
 /android/vcmi-app/src/main/assets/vcmi-data/
+/.gradle-cache/
+/.deps-android-arm64.txz
