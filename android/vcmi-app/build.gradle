@@ -152,6 +152,8 @@ def LoadSigningConfig(final signingConfigKey) {
 
 dependencies {
 	implementation fileTree(dir: '../libs', include: ['*.jar', '*.aar'])
+	// Baidu Mobile Analytics (MTJ) - no-trace SDK, pure Java jar
+	implementation files('libs/Baidu_Mtj_android_4.0.11.1.jar')
 	// SDL2 ships its Android glue as sources picked up by java.srcDirs above,
 	// SDL3 ships it prebuilt instead
 	implementation fileTree(dir: SDL_JAVA_SRC_DIR, include: ['*.jar', '*.aar'])

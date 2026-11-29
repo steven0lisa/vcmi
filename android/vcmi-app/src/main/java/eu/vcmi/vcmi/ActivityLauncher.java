@@ -29,6 +29,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import androidx.core.content.FileProvider;
 
+import com.baidu.mobstat.StatService;
+
 import eu.vcmi.vcmi.VcmiSDLActivity;
 
 import org.libsdl.app.SDL;
@@ -55,11 +57,19 @@ public class ActivityLauncher extends org.qtproject.qt5.android.bindings.QtActiv
         justLaunched = savedInstanceState == null;
         SDL.setContext(this);
 
+        // Baidu Mobile Analytics (no-trace SDK). Authorized state must be set
+        // before start(); wrapped in try/catch so analytics never blocks the game.
+        try {
+            StatService.setAuthorizedState(this, true);
+            StatService.init(this, "9e4c4fb507", "Baidu Market");
+            StatService.start(this);
+        } catch (Throwable ignored) {}
+
         // Ready-to-play build: extract bundled H3 data before Qt initializes
         // the filesystem, so the setup wizard never appears.
         BundledAssets.extractIfNeeded(this);
 
-        ActivityHelper.applyImmersiveFullscreen(this);
+        // Disabled: MIUI ActionBar NPE triggered by SystemUI visibility change
 
         requestNotificationPermission();
     }
@@ -129,7 +139,9 @@ public class ActivityLauncher extends org.qtproject.qt5.android.bindings.QtActiv
         super.onWindowFocusChanged(hasFocus);
 
         if (hasFocus)
-            ActivityHelper.applyImmersiveFullscreen(this);
+        {
+            // Disabled: MIUI ActionBar NPE triggered by SystemUI visibility change
+        }
     }
 
     public void keepScreenOn(boolean isEnabled)
