@@ -2,15 +2,33 @@
 # Build the ready-to-play Android APK with an auto-incremented version number.
 #
 # Each run bumps android/vcmi-app/build-number.txt, so every package has a
-# unique versionCode (1800+build) and versionName (1.8.0.<build>). The output
-# APK is copied to out/android-dist/Heroes3-Android-arm64-v<versionName>.apk.
+# unique versionCode (1800+build) and versionName (1.8.0.<build>).
 #
 # Usage:
-#   ORG_GRADLE_PROJECT_baiduStatId=<key> ./packaging/ready-to-play/build_android.sh
+#   LANG=cn|en ORG_GRADLE_PROJECT_baiduStatId=<key> ./packaging/ready-to-play/build_android.sh
+#   LANG=en -> package is.xyz.vcmi.rtp   (English UI, default)
+#   LANG=cn -> package is.xyz.vcmi.rtpcn (Chinese UI, general.language=chinese)
+# The two variants have different package names and can coexist on one device.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO_ROOT"
+
+LANG_VARIANT="${LANG:-en}"
+case "$LANG_VARIANT" in
+	en|cn) ;;
+	*) echo "ERROR: LANG must be 'en' or 'cn'"; exit 1 ;;
+esac
+
+if [ "$LANG_VARIANT" = "cn" ]; then
+	SUFFIX=".rtpcn"
+	CONFIG_SRC="packaging/ready-to-play/config-cn"
+	NAME_SUFFIX="-CN"
+else
+	SUFFIX=".rtp"
+	CONFIG_SRC="packaging/ready-to-play/config"
+	NAME_SUFFIX=""
+fi
 
 VERSION_FILE="android/vcmi-app/build-number.txt"
 BUILD_N="$(cat "$VERSION_FILE")"
@@ -64,6 +82,14 @@ s=s.replace('<string name="app_name" translatable="false">vcmiclient</string>','
 open(p,'w').write(s)
 PY
 
+# Inject the language-specific pre-seeded settings into the APK assets. This
+# is what BundledAssets.java copies to the data root on first launch.
+ASSET_CONFIG="$GRADLE_PROJECT/src/main/assets/vcmi-data/config"
+mkdir -p "$ASSET_CONFIG"
+cp "$CONFIG_SRC/settings.json" "$ASSET_CONFIG/settings.json"
+cp "$CONFIG_SRC/defaultMods.json" "$ASSET_CONFIG/defaultMods.json"
+echo "==> Language variant: $LANG_VARIANT (package suffix $SUFFIX)"
+
 cat > "$GRADLE_PROJECT/gradle.properties" <<EOF
 signingRoot=$REPO_ROOT/CI/android
 signingConfig=dailySigning
@@ -76,7 +102,7 @@ export GRADLE_USER_HOME="$REPO_ROOT/.gradle-cache"
 export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 export ORG_GRADLE_PROJECT_SDL_JAVA_SRC_DIR="$HOME/.conan2/p/sdl97f76e9fc98ca/p/share/java/SDL3"
 export ORG_GRADLE_PROJECT_qt5AndroidDir="$HOME/.conan2/p/qt4ec2003edfe72/p/src/android/java"
-export ORG_GRADLE_PROJECT_applicationIdSuffix="${ORG_GRADLE_PROJECT_applicationIdSuffix:-.rtp}"
+export ORG_GRADLE_PROJECT_applicationIdSuffix="$SUFFIX"
 export ORG_GRADLE_PROJECT_applicationLabel="${ORG_GRADLE_PROJECT_applicationLabel:-英雄无敌3}"
 GRADLE="$GRADLE_USER_HOME/wrapper/dists/gradle-8.13-bin/5xuhj0ry160q40clulazy9h7d/gradle-8.13/bin/gradle"
 
@@ -84,6 +110,6 @@ echo "==> Gradle assembleRelease"
 (cd "$GRADLE_PROJECT" && "$GRADLE" assembleRelease)
 
 mkdir -p out/android-dist
-OUT="out/android-dist/Heroes3-Android-arm64-v${VERSION}.apk"
+OUT="out/android-dist/Heroes3-Android-arm64${NAME_SUFFIX}-v${VERSION}.apk"
 cp "$GRADLE_PROJECT/build/outputs/apk/release/vcmi-release.apk" "$OUT"
 echo "==> Done: $OUT"

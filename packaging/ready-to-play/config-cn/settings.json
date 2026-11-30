@@ -1,0 +1,12 @@
+{
+	"launcher" : {
+		"setupCompleted" : true,
+		"updateOnStartup" : false
+	},
+	"video" : {
+		"showIntro" : false
+	},
+	"general" : {
+		"language" : "chinese"
+	}
+}
