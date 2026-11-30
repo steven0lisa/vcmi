@@ -39,8 +39,12 @@ android {
 		minSdk = qtMinSdkVersion as Integer
 		targetSdk = qtTargetSdkVersion as Integer // ANDROID_TARGET_SDK_VERSION in the CMake project
 
-		versionCode 1800
-		versionName "1.8.0"
+		// Build number is bumped by packaging/ready-to-play/build_android.sh on
+		// every release; keep it in the repo so successive packages are unique.
+		def buildNumberFile = file('build-number.txt')
+		def buildNumber = (buildNumberFile.exists() ? buildNumberFile.text.trim().toInteger() : 1)
+		versionCode 1800 + buildNumber
+		versionName "1.8.0.${buildNumber}"
 	}
 
 	sourceSets {
