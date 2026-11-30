@@ -82,12 +82,22 @@ s=s.replace('<string name="app_name" translatable="false">vcmiclient</string>','
 open(p,'w').write(s)
 PY
 
-# Inject the language-specific pre-seeded settings into the APK assets. This
-# is what BundledAssets.java copies to the data root on first launch.
-ASSET_CONFIG="$GRADLE_PROJECT/src/main/assets/vcmi-data/config"
-mkdir -p "$ASSET_CONFIG"
-cp "$CONFIG_SRC/settings.json" "$ASSET_CONFIG/settings.json"
-cp "$CONFIG_SRC/defaultMods.json" "$ASSET_CONFIG/defaultMods.json"
+# Sync the full prepared asset tree (Data/Maps/Mp3/Mods incl. the core vcmi mod
+# with translations) into the generated Gradle project, then override the
+# language-specific pre-seeded settings. This is what BundledAssets.java copies
+# to the data root on first launch.
+ASSET_ROOT="$GRADLE_PROJECT/src/main/assets"
+rm -rf "$ASSET_ROOT/vcmi-data"
+cp -a "android/vcmi-app/src/main/assets/vcmi-data" "$ASSET_ROOT/vcmi-data"
+mkdir -p "$ASSET_ROOT/vcmi-data/config"
+cp "$CONFIG_SRC/settings.json" "$ASSET_ROOT/vcmi-data/config/settings.json"
+cp "$CONFIG_SRC/defaultMods.json" "$ASSET_ROOT/vcmi-data/config/defaultMods.json"
+if [ "$LANG_VARIANT" = "cn" ]; then
+	# The standalone Chinese translation mod carries the full H3 text
+	# translations plus localized main-menu sprites (Chinese buttons).
+	cp -a "packaging/ready-to-play/assets-cn/chinese-translation" \
+	      "$ASSET_ROOT/vcmi-data/Mods/chinese-translation"
+fi
 echo "==> Language variant: $LANG_VARIANT (package suffix $SUFFIX)"
 
 cat > "$GRADLE_PROJECT/gradle.properties" <<EOF
