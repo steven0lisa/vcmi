@@ -97,6 +97,13 @@ if [ "$LANG_VARIANT" = "cn" ]; then
 	# translations plus localized main-menu sprites (Chinese buttons).
 	cp -a "packaging/ready-to-play/assets-cn/chinese-translation" \
 	      "$ASSET_ROOT/vcmi-data/Mods/chinese-translation"
+	# VCMI's bundled NotoSerif fonts have no CJK glyphs -> Chinese text renders
+	# as diamond tofu boxes. Ship a CJK font (named .ttf so VCMI's resource
+	# scanner picks it up) and point fonts.json at it.
+	cp "packaging/ready-to-play/config-cn/fonts/NotoSansCJK.ttf" \
+	   "$ASSET_ROOT/vcmi-data/Data/NotoSansCJK.ttf"
+	cp "packaging/ready-to-play/config-cn/fonts/fonts.json" \
+	   "$ASSET_ROOT/vcmi-data/config/fonts.json"
 fi
 echo "==> Language variant: $LANG_VARIANT (package suffix $SUFFIX)"
 

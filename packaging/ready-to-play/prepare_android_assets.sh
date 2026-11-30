@@ -33,6 +33,14 @@ for d in Maps Mp3 Mods; do
 	cp -a "$SRC/$d" "$DEST/$d"
 done
 
+# The core 'vcmi' mod (with its translations) ships with the source tree, not
+# in the user data dir. Bundle it as well so language packs (e.g. chinese.json)
+# are present in the writable data root and take effect in-game.
+if [ -d "$REPO_ROOT/Mods/vcmi" ]; then
+	echo "==> Copying core mod Mods/vcmi (incl. translations)"
+	cp -a "$REPO_ROOT/Mods/vcmi" "$DEST/Mods/vcmi"
+fi
+
 # Apply the same 1.8 mod compatibility patch as the desktop package
 python3 -I "$REPO_ROOT/packaging/ready-to-play/apply_mod_patches.py" 2>/dev/null || true
 python3 -I - "$DEST" <<'PY'
