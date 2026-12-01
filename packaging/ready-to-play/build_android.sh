@@ -32,8 +32,14 @@ fi
 
 VERSION_FILE="android/vcmi-app/build-number.txt"
 BUILD_N="$(cat "$VERSION_FILE")"
-BUILD_N=$((BUILD_N + 1))
-echo "$BUILD_N" > "$VERSION_FILE"
+if [ "${SKIP_BUMP:-0}" = "1" ]; then
+	# Reuse the current build number: used for the second language variant of
+	# the same release, so CN and EN share one version number / one Release.
+	echo "==> Reusing build number ${BUILD_N} (SKIP_BUMP=1)"
+else
+	BUILD_N=$((BUILD_N + 1))
+	echo "$BUILD_N" > "$VERSION_FILE"
+fi
 VERSION="1.8.0.${BUILD_N}"
 echo "==> Building version ${VERSION} (versionCode $((1800 + BUILD_N)))"
 
