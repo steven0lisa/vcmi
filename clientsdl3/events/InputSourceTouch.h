@@ -125,6 +125,10 @@ class InputSourceTouch
 	/// set if current touch is the second tap of a double tap, which allows one finger zoom instead of panning
 	bool doubleTapZoomCandidate;
 
+	/// set once the long-press timer fired for the current touch. The release must
+	/// then never be reported as a left click, even if the target had no popup.
+	bool longPressConsumed;
+
 	std::map<SDL_FingerID, float> motionAccumulatedX;
 	std::map<SDL_FingerID, float> motionAccumulatedY;
 

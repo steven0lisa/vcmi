@@ -48,7 +48,7 @@ static uint32_t touchEventTimeMs(const SDL_TouchFingerEvent & tfinger)
 }
 
 InputSourceTouch::InputSourceTouch()
-	: lastTapTimeTicks(0), lastLeftClickTimeTicks(0), numTouchFingers(0), doubleTapZoomCandidate(false)
+	: lastTapTimeTicks(0), lastLeftClickTimeTicks(0), numTouchFingers(0), doubleTapZoomCandidate(false), longPressConsumed(false)
 {
 	params.useRelativeMode = settings["general"]["userRelativePointer"].Bool();
 	params.relativeModeSpeedFactor = settings["general"]["relativePointerSpeedMultiplier"].Float();
@@ -189,6 +189,7 @@ void InputSourceTouch::handleEventFingerDown(const SDL_TouchFingerEvent & tfinge
 		case TouchState::IDLE:
 		{
 			lastTapPosition = convertTouchToMouse(tfinger);
+			longPressConsumed = false;
 			doubleTapZoomCandidate = touchEventTimeMs(tfinger) - lastLeftClickTimeTicks < params.doubleTouchTimeMilliseconds && (lastTapPosition - lastLeftClickPosition).length() < params.doubleTouchToleranceDistance;
 			ENGINE->input().setCursorPosition(lastTapPosition);
 			ENGINE->events().dispatchTouchPress(lastTapPosition, true, params.touchToleranceDistance);
@@ -251,6 +252,17 @@ void InputSourceTouch::handleEventFingerUp(const SDL_TouchFingerEvent & tfinger)
 		case TouchState::TAP_DOWN_SHORT:
 		{
 			ENGINE->input().setCursorPosition(convertTouchToMouse(tfinger));
+
+			// The long-press timer already fired for this touch: treat the release
+			// as the end of a right click, never as a left click.
+			if (longPressConsumed)
+			{
+				longPressConsumed = false;
+				ENGINE->events().dispatchTouchPress(lastTapPosition, false, params.touchToleranceDistance);
+				state = TouchState::IDLE;
+				break;
+			}
+
 			if(touchEventTimeMs(tfinger) - lastLeftClickTimeTicks < params.doubleTouchTimeMilliseconds && (convertTouchToMouse(tfinger) - lastLeftClickPosition).length() < params.doubleTouchToleranceDistance)
 			{
 				ENGINE->events().dispatchMouseDoubleClick(convertTouchToMouse(tfinger), params.touchToleranceDistance);
@@ -322,13 +334,28 @@ void InputSourceTouch::handleEventFingerUp(const SDL_TouchFingerEvent & tfinger)
 
 void InputSourceTouch::handleUpdate()
 {
-	if ( state == TouchState::TAP_DOWN_SHORT && !doubleTapZoomCandidate)
+	if ( state == TouchState::TAP_DOWN_SHORT && !longPressConsumed)
 	{
 		uint32_t currentTime = static_cast<uint32_t>(SDL_GetTicks());
-		if (currentTime > lastTapTimeTicks + params.longTouchTimeMilliseconds)
+
+		// A second tap inside the double-tap window is a one-finger-zoom candidate.
+		// Once that window expires a double tap can no longer happen, so the press
+		// must be allowed to become a long press - otherwise "tap, then hold the
+		// same spot" silently does nothing for the whole hold duration.
+		const bool doubleTapStillPossible =
+			doubleTapZoomCandidate &&
+			(lastLeftClickTimeTicks == 0 || currentTime - lastLeftClickTimeTicks < params.doubleTouchTimeMilliseconds);
+
+		if (!doubleTapStillPossible && currentTime > lastTapTimeTicks + params.longTouchTimeMilliseconds)
 		{
 			ENGINE->events().dispatchTouchPress(lastTapPosition, false, params.touchToleranceDistance);
 			ENGINE->events().dispatchShowPopup(ENGINE->getCursorPosition(), params.touchToleranceDistance);
+
+			// Consume the gesture regardless of whether a popup actually opened:
+			// targets without SHOW_POPUP handling (empty terrain, tooltip-less
+			// buttons, cancel-casting) would otherwise fall through to a left click
+			// on release and move the hero / press a button by accident.
+			longPressConsumed = true;
 
 			if (ENGINE->windows().isTopWindowPopup())
 			{

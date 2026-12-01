@@ -153,6 +153,17 @@ void InputHandler::handleCurrentEvent(const SDL_Event & current)
 				fingerHandler->handleEventFingerUp(current.tfinger);
 			}
 			return;
+		case SDL_EVENT_FINGER_CANCELED:
+			// Android can cancel touches (system gestures, notification shade,
+			// app switch). Treat it as a release so the gesture state machine
+			// does not stay stuck mid-gesture and mis-read the next touch.
+			if (enableTouch)
+			{
+				if (current.tfinger.touchID == SDL_PEN_TOUCHID)
+					penIsTouching = false;
+				fingerHandler->handleEventFingerUp(current.tfinger);
+			}
+			return;
 		case SDL_EVENT_GAMEPAD_AXIS_MOTION:
 			if (enableController)
 			{
