@@ -137,7 +137,7 @@
 				},
 				"longTouchTimeMilliseconds" : {
 					"type" : "number",
-					"default" : 1000
+					"default" : 500
 				},
 				"hapticFeedback" : {
 					"type" : "boolean",

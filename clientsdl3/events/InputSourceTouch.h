@@ -92,7 +92,9 @@ struct TouchInputParameters
 	uint32_t doubleTouchToleranceDistance = 50;
 
 	/// moving finger for distance larger than specified will be qualified as panning gesture instead of long press
-	uint32_t panningSensitivityThreshold = 15;
+	/// (25px instead of 15px: on phones a held finger drifts a few pixels, and the old
+	/// threshold turned long-press-to-right-click into panning far too often)
+	uint32_t panningSensitivityThreshold = 25;
 
 	/// gesture will be qualified as pinch if distance between fingers is at least specified here
 	uint32_t pinchSensitivityThreshold = 10;
