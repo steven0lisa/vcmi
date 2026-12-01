@@ -4,7 +4,7 @@ All notable changes to the Heroes III ready-to-play Android builds.
 Two editions are published per release: **CN** (`is.xyz.vcmi.rtpcn`) and
 **EN** (`is.xyz.vcmi.rtp`). Both can be installed side by side.
 
-## macOS v1.8.0.15 — 2026-12-01
+## macOS v1.8.0.16 — 2026-12-01
 
 ### Added
 - macOS ready-to-play packages, universal (arm64 + x86_64), with Heroes III
