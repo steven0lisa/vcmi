@@ -4,6 +4,18 @@ All notable changes to the Heroes III ready-to-play Android builds.
 Two editions are published per release: **CN** (`is.xyz.vcmi.rtpcn`) and
 **EN** (`is.xyz.vcmi.rtp`). Both can be installed side by side.
 
+## macOS v1.8.0.15 — 2026-12-01
+
+### Added
+- macOS ready-to-play packages, universal (arm64 + x86_64), with Heroes III
+  data, 158 maps, music and the community mods bundled — no setup step and no
+  update check on first launch.
+- Two editions that can coexist in `/Applications`: **英雄无敌3** (Chinese UI)
+  and **Heroes III** (English UI).
+- Chinese edition ships the `chinese-translation` mod and a CJK font, so text
+  no longer renders as tofu boxes.
+- App icon matches the Android package (Heroes III angel artwork).
+
 ## v1.8.0.15 — 2026-12-01
 
 ### Fixed

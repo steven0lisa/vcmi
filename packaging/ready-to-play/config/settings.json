@@ -3,6 +3,9 @@
 		"setupCompleted" : true,
 		"updateOnStartup" : false
 	},
+	"general" : {
+		"language" : "english"
+	},
 	"video" : {
 		"showIntro" : false
 	}
