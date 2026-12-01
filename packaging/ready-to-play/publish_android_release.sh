@@ -7,7 +7,8 @@
 # every published version instead of overwriting a single release.
 #
 # Usage:
-#   ORG_GRADLE_PROJECT_baiduStatId=<key> ./packaging/ready-to-play/publish_android_release.sh
+#   cp .env.example .env   # then set BAIDU_STAT_ID (gitignored)
+#   ./packaging/ready-to-play/publish_android_release.sh
 #
 # Optional environment:
 #   GITHUB_REPO=steven0lisa/vcmi     repository that hosts the release

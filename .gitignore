@@ -84,3 +84,7 @@ compile_commands.json
 /android/vcmi-app/src/main/assets/vcmi-data/
 /.gradle-cache/
 /.deps-android-arm64.txz
+
+# Local secrets and agent notes — never commit
+/.env
+/.findings/

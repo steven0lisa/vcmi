@@ -96,13 +96,19 @@ never hits the macOS host-tool / docker issues above.
 The SDK jar (`android/vcmi-app/libs/Baidu_Mtj_android_4.0.11.1.jar`) is committed,
 but the **AppKey is not**: both `AndroidManifest.xml` (`${baiduStatId}` placeholder)
 and Java (`BuildConfig.BAIDU_STAT_ID`) read it from a Gradle project property.
-Pass it at build time, never commit it:
+Put the key in the gitignored `.env` at the repo root instead:
 
 ```sh
-ORG_GRADLE_PROJECT_baiduStatId=<your-app-key> ./gradlew assembleRelease
+cp .env.example .env
+# edit .env: BAIDU_STAT_ID=<your-app-key>
+./packaging/ready-to-play/build_android.sh
 ```
 
-Without the property the build uses the harmless placeholder `YOUR_BAIDU_STAT_ID`.
+`build_android.sh` loads `.env` and exports it as `ORG_GRADLE_PROJECT_baiduStatId`;
+an explicit `ORG_GRADLE_PROJECT_baiduStatId` in the environment still takes
+precedence. Without either, the build stops with an error rather than shipping
+a placeholder key. `.env` and `.findings/` are both in `.gitignore` — never
+commit them.
 
 At runtime, `BundledAssets.java` copies `assets/vcmi-data/{Data,Maps,Mp3,Mods,
 config}` to the external VCMI data root (`Android/data/is.xyz.vcmi/files/

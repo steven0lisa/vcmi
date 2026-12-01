@@ -5,14 +5,28 @@
 # unique versionCode (1800+build) and versionName (1.8.0.<build>).
 #
 # Usage:
-#   LANG=cn|en ORG_GRADLE_PROJECT_baiduStatId=<key> ./packaging/ready-to-play/build_android.sh
+#   LANG=cn|en ./packaging/ready-to-play/build_android.sh
 #   LANG=en -> package is.xyz.vcmi.rtp   (English UI, default)
 #   LANG=cn -> package is.xyz.vcmi.rtpcn (Chinese UI, general.language=chinese)
 # The two variants have different package names and can coexist on one device.
+#
+# The Baidu Analytics AppKey is read from the gitignored .env at the repo root
+# (see .env.example). An explicit ORG_GRADLE_PROJECT_baiduStatId still wins.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO_ROOT"
+
+if [ -z "${ORG_GRADLE_PROJECT_baiduStatId:-}" ]; then
+	ENV_FILE="$REPO_ROOT/.env"
+	[ -f "$ENV_FILE" ] || { echo "ERROR: $ENV_FILE not found — copy .env.example and set BAIDU_STAT_ID"; exit 1; }
+	set -a
+	# shellcheck disable=SC1090
+	. "$ENV_FILE"
+	set +a
+	[ -n "${BAIDU_STAT_ID:-}" ] || { echo "ERROR: BAIDU_STAT_ID is empty in $ENV_FILE"; exit 1; }
+	export ORG_GRADLE_PROJECT_baiduStatId="$BAIDU_STAT_ID"
+fi
 
 LANG_VARIANT="${LANG:-en}"
 case "$LANG_VARIANT" in
