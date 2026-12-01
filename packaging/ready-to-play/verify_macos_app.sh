@@ -20,7 +20,15 @@ need() { if [ -e "$1" ]; then ok "$2"; else bad "$2 — missing: ${1#$APP/}"; fi
 
 echo "==> $NAME"
 
-need "$APP/Contents/MacOS/vcmiclient"                        "client binary"
+# When MTJ statistics are enabled, vcmiclient is a tiny bash wrapper that
+# execs the real binary vcmiclient.bin — check the Mach-O, not the script.
+CLIENT_BIN="$APP/Contents/MacOS/vcmiclient"
+if head -c 40 "$CLIENT_BIN" 2>/dev/null | grep -q '#!/bin/bash'; then
+	CLIENT_BIN="$APP/Contents/MacOS/vcmiclient.bin"
+	ok "vcmiclient is a launch wrapper (mtj reporter)"
+fi
+
+need "$CLIENT_BIN"                                           "client binary"
 need "$DATA/Data/H3bitmap.lod"                               "H3 bitmap data"
 need "$DATA/config/filesystem.json"                          "filesystem.json"
 need "$DATA/config/settings.json"                            "pre-seeded settings.json"
@@ -30,7 +38,7 @@ need "$DATA/Maps"                                            "maps"
 need "$DATA/Mp3"                                             "music"
 
 # Universal binary check: both slices must be present.
-ARCHS="$(lipo -archs "$APP/Contents/MacOS/vcmiclient" 2>/dev/null || echo unknown)"
+ARCHS="$(lipo -archs "$CLIENT_BIN" 2>/dev/null || echo unknown)"
 case "$ARCHS" in
 	*x86_64*arm64*|*arm64*x86_64*) ok "universal binary ($ARCHS)" ;;
 	*) bad "binary is not universal (archs: $ARCHS)" ;;

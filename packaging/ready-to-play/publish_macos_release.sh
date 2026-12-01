@@ -23,7 +23,7 @@ for f in "$CN_DMG" "$EN_DMG"; do
 	[ -f "$f" ] || { echo "ERROR: $f missing — run build_macos_universal_ready.sh first"; exit 1; }
 done
 
-VERSION=$(git describe --tags --match 'android-v*' --abbrev=0 2>/dev/null | sed 's/^android-v//' || true)
+VERSION="${MAC_VERSION:-$(git describe --tags --match 'android-v*' --abbrev=0 2>/dev/null | sed 's/^android-v//' || true)}"
 [ -n "$VERSION" ] || VERSION="1.8.0.16"
 TAG="${MAC_TAG:-mac-v${VERSION}}"
 

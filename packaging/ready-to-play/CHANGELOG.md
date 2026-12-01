@@ -4,6 +4,16 @@ All notable changes to the Heroes III ready-to-play Android builds.
 Two editions are published per release: **CN** (`is.xyz.vcmi.rtpcn`) and
 **EN** (`is.xyz.vcmi.rtp`). Both can be installed side by side.
 
+## macOS v1.8.0.17 — 2026-12-02
+
+### Added
+- Baidu MTJ analytics on macOS via a reverse-engineered HTTP reporter
+  (the official MTJ SDK ships for Android only): one anonymous launch
+  session is reported per game start, with the `macOS` channel marker so
+  mac installs are visible in the MTJ console.
+- No key is embedded in open-source builds: the app key is injected at
+  packaging time and the reporter stays silent without it.
+
 ## macOS v1.8.0.16 — 2026-12-01
 
 ### Added

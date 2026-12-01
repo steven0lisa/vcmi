@@ -29,6 +29,7 @@ done
 [ -d h3data/Data ] || { echo "ERROR: h3data/Data missing — run prepare_h3data.sh first"; exit 1; }
 
 JOBS="${JOBS:-8}"
+MAC_APP_VERSION="${MAC_APP_VERSION:-1.8.0.16}"
 
 # The CommandLineTools SDK on this host cannot link x86_64 (its .tbd only has
 # arm64 slices). Xcode's full SDK can. Use it for both arches so the lipo merge
@@ -106,6 +107,27 @@ make_variant() {
 	# so overwrite in place to keep the bundle consistent.
 	cp -f packaging/ready-to-play/assets/vcmi-ready.icns \
 	      "$app/Contents/Resources/vcmi.icns"
+	# Baidu MTJ statistics: the official SDK is Android-only, so ship the
+	# reverse-engineered reporter (packaging/ready-to-play/mtj-report.sh) and
+	# turn vcmiclient into a tiny wrapper that fires it in the background on
+	# every launch, then execs the real binary. The app key is injected at
+	# packaging time via MTJ_APPKEY; with the placeholder left in place the
+	# reporter stays silent, so open-source builds carry no key.
+	if [ -n "${MTJ_APPKEY:-}" ]; then
+		sed -e "s/__MTJ_APPKEY__/$MTJ_APPKEY/" \
+		    -e "s/__MTJ_APPVERSION__/$MAC_APP_VERSION/" \
+		    -e "s/__MTJ_PN__/is.xyz.vcmi/" \
+		    packaging/ready-to-play/mtj-report.sh > "$app/Contents/Resources/mtj-report.sh"
+		chmod +x "$app/Contents/Resources/mtj-report.sh"
+		mv "$app/Contents/MacOS/vcmiclient" "$app/Contents/MacOS/vcmiclient.bin"
+		cat > "$app/Contents/MacOS/vcmiclient" <<WRAP
+#!/bin/bash
+DIR="\$(cd "\$(dirname "\$0")" && pwd)"
+"\$DIR/../Resources/mtj-report.sh" &
+exec "\$DIR/vcmiclient.bin" "\$@"
+WRAP
+		chmod +x "$app/Contents/MacOS/vcmiclient"
+	fi
 	# Give each edition a distinct bundle name (same as the Android app label)
 	# so both can live side by side in /Applications. The executable inside the
 	# bundle stays vcmiclient, so only the display metadata changes.
