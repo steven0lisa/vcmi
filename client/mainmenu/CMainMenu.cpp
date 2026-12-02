@@ -210,7 +210,12 @@ static std::function<void()> genCommand(CMenuScreen * menu, std::vector<std::str
 			break;
 			case 4: //exit
 			{
+#if defined(VCMI_ANDROID) || defined(__APPLE__)
+				// console-less builds quit directly: no "do you really want to quit" prompt
+				return []() { GAME->onShutdownRequested(false); };
+#else
 				return []() { CInfoWindow::showYesNoDialog(LIBRARY->generaltexth->allTexts[69], std::vector<std::shared_ptr<CComponent>>(), [](){GAME->onShutdownRequested(false);}, 0, PlayerColor(1)); };
+#endif
 			}
 			break;
 			case 5: //highscores

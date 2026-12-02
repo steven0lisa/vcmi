@@ -313,7 +313,8 @@ void InputHandler::preprocessEvent(const SDL_Event & ev)
 	if(ev.type == SDL_EVENT_QUIT)
 	{
 		std::scoped_lock interfaceLock(ENGINE->interfaceMutex);
-#ifdef VCMI_ANDROID
+#if defined(VCMI_ANDROID) || defined(__APPLE__)
+		// console-less builds quit directly on window close / Cmd+Q
 		ENGINE->user().onShutdownRequested(false);
 #else
 		ENGINE->user().onShutdownRequested(true);

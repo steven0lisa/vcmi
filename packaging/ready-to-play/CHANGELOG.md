@@ -6,13 +6,10 @@ Two editions are published per release: **CN** (`is.xyz.vcmi.rtpcn`) and
 
 ## macOS v1.8.0.17 — 2026-12-02
 
-### Added
-- Baidu MTJ analytics on macOS via a reverse-engineered HTTP reporter
-  (the official MTJ SDK ships for Android only): one anonymous launch
-  session is reported per game start, with the `macOS` channel marker so
-  mac installs are visible in the MTJ console.
-- No key is embedded in open-source builds: the app key is injected at
-  packaging time and the reporter stays silent without it.
+### Changed
+- Quitting the game is now immediate: the main-menu Exit button and window
+  close / Cmd+Q no longer show a confirmation dialog (same behaviour as the
+  Android build).
 
 ## macOS v1.8.0.16 — 2026-12-01
 
