@@ -28,7 +28,7 @@ mkdir -p "$(dirname "$CUID_FILE")" 2>/dev/null
 CUID="$(head -c 64 "$CUID_FILE" 2>/dev/null | tr -d '[:space:]')"
 [ -n "$CUID" ] || exit 0
 DD="$(printf '%s' "$CUID" | openssl enc -aes-128-ecb \
-      -K "$(printf '%s' "30212102dicudiab" | xxd -p | tr -d '\n')" -base64 -A 2>/dev/null)"
+      -K "$(printf '%s' "h9YLQoINGWyOBYYk" | xxd -p | tr -d '\n')" -base64 -A 2>/dev/null)"
 [ -n "$DD" ] || exit 0
 
 OS_VER="$(sw_vers -productVersion 2>/dev/null || echo '14.0')"
@@ -39,6 +39,8 @@ import gzip, json, sys, time, urllib.request
 
 appkey, channel, version, pn, dd, os_ver, model = sys.argv[1:8]
 now = int(time.time() * 1000)
+import uuid as _u
+sign = _u.uuid4().hex
 
 header = {
     "o": "Android", "st": 0, "s": os_ver, "sv": "",
@@ -50,10 +52,12 @@ header = {
     "rom": "", "bf": "", "br": "", "tdi": "", "oa": "", "oa2": "",
     "ga": "", "iid": "", "cd": "", "sa": "", "up": "", "from": "0",
     "py": "", "plt": "0", "im": "",
+    "uid_change": "", "at": "0", "pl": "", "scl": "",
+    "sign": sign, "push": {}, "uid": "", "startType": "0",
 }
 session = {
-    "s": now, "e": now, "i": now, "c": 1,
-    "s2": now, "e2": now, "pc": 0, "app_session": 1,
+    "s": now - 30000, "e": now, "i": now - 30000, "c": 1,
+    "s2": now - 30000, "e2": now, "pc": 0, "app_session": 1,
 }
 payload = gzip.compress(json.dumps(
     {"he": header, "pr": [session]}, ensure_ascii=False).encode("utf-8"))
@@ -68,6 +72,8 @@ req.add_header("mtj_pn", pn)
 req.add_header("mtj_tg", "1")
 req.add_header("mtj_ii", dd)
 req.add_header("from", "0")
+req.add_header("User-Agent",
+    "Dalvik/2.1.0 (Linux; U; Android 14; " + model + " Build/AP2A.240905.003)")
 try:
     urllib.request.urlopen(req, timeout=10)
 except Exception:
